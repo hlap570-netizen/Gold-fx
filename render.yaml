@@ -1,0 +1,33 @@
+, services:
+  - type: web
+    name: gold-fx
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt && python -m py_compile server.py
+    startCommand: python server.py
+    healthCheckPath: /api/health
+    disk:
+      name: gold-fx-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: GOLD_FX_HOST
+        value: 0.0.0.0
+      - key: GOLD_FX_DB
+        value: /var/data/gold_fx.sqlite3
+      - key: GOLD_FX_REQUIRE_SUPABASE
+        value: "1"
+      - key: GOLD_FX_DATABASE_URL
+        sync: false
+      - key: GOLD_FX_COOKIE_SECURE
+        value: "1"
+      - key: GOLD_FX_SMTP_HOST
+        value: smtp-mail.outlook.com
+      - key: GOLD_FX_SMTP_PORT
+        value: "587"
+      - key: GOLD_FX_SMTP_USER
+        value: goldfx21@outlook.com
+      - key: GOLD_FX_SMTP_FROM
+        value: goldfx21@outlook.com
+      - key: GOLD_FX_SMTP_PASSWORD
+        sync: false

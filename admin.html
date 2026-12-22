@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold FX — Admin</title>
+<style>
+  :root {
+    --bg: #090f1c;
+    --header: #111827;
+    --panel: #151e2f;
+    --panel-2: #1c2638;
+    --gold: #d4af37;
+    --teal: #20d7a5;
+    --red: #ef5350;
+    --text: #e5e7eb;
+    --muted: #8b93a7;
+    --border: #2b3548;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  button, input, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .5; }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px;
+    background: var(--header);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #052b25;
+    font-weight: 900;
+  }
+  .brand-name { font-size: 15px; font-weight: 900; line-height: 1.05; }
+  .brand-name span { display: block; color: var(--teal); }
+  .admin-tag { color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+  .top-actions { display: flex; align-items: center; gap: 12px; }
+  .admin-email { color: var(--muted); font-size: 12px; }
+  main { width: min(1180px, 100%); margin: 0 auto; padding: 22px; }
+  .notice {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border: 1px solid #735b1d;
+    border-radius: 9px;
+    background: #221e12;
+    color: #fbbf24;
+    font-size: 12px;
+  }
+  .panel, .stat, .login-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .login-card { width: min(420px, 100%); margin: 52px auto; padding: 24px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1 { margin-bottom: 4px; font-size: 22px; }
+  h2 { margin-bottom: 4px; font-size: 16px; }
+  .muted, .subheading { color: var(--muted); }
+  .subheading { margin: 0 0 16px; font-size: 12px; }
+  label { display: block; margin: 12px 0 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+  input, textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    background: var(--panel-2);
+    color: var(--text);
+  }
+  input:focus, textarea:focus { border-color: var(--teal); }
+  .btn {
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 750;
+  }
+  .btn:hover { border-color: var(--teal); }
+  .btn.primary { border-color: transparent; background: var(--teal); color: #062b24; }
+  .btn.danger { border-color: #63353c; color: #ff8e8b; }
+  .btn.gold { border-color: #735b1d; color: #f2d36e; }
+  .wide { width: 100%; margin-top: 16px; }
+  .dashboard-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { padding: 14px 16px; }
+  .stat-label { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+  .stat-value { display: block; margin-top: 4px; color: var(--gold); font-size: 24px; font-weight: 850; }
+  .panel { margin-bottom: 16px; padding: 16px; }
+  .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .panel-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
+  td { font-size: 12px; }
+  .user-email { min-width: 160px; overflow-wrap: anywhere; font-weight: 700; }
+  .balance { color: var(--gold); font-weight: 800; white-space: nowrap; }
+  .status-pill { display: inline-block; padding: 3px 7px; border-radius: 999px; background: #10332d; color: #56e2b8; font-size: 10px; font-weight: 800; }
+  .status-pill.suspended { background: #3a2027; color: #ff8e8b; }
+  .user-actions { display: grid; grid-template-columns: minmax(100px, 120px) minmax(130px, 1fr) auto; gap: 6px; min-width: 350px; }
+  .user-actions .suspend { grid-column: 1 / -1; justify-self: start; }
+  .empty { padding: 18px 8px; color: var(--muted); text-align: center; font-size: 12px; }
+  .withdrawal-list, .inbox { display: grid; gap: 10px; }
+  .withdrawal, .thread { padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: #101827; }
+  .withdrawal-head, .thread-head { display: flex; justify-content: space-between; gap: 12px; }
+  .withdrawal-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .withdrawal-actions input { max-width: 300px; }
+  .thread-head { align-items: center; margin-bottom: 9px; }
+  .thread-messages { display: grid; gap: 7px; max-height: 240px; overflow-y: auto; margin: 0 0 10px; padding: 0; list-style: none; }
+  .message { width: fit-content; max-width: min(90%, 600px); padding: 8px 10px; border-radius: 8px; background: var(--panel-2); overflow-wrap: anywhere; }
+  .message.admin { justify-self: end; border: 1px solid #1e6559; background: #10332d; }
+  .message-meta { display: block; margin-bottom: 3px; color: var(--muted); font-size: 10px; }
+  .reply-form { display: flex; align-items: flex-end; gap: 8px; }
+  .reply-form textarea { min-height: 40px; max-height: 100px; resize: vertical; }
+  .status-message { min-height: 20px; margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+  .status-message.error { color: #ff8e8b; }
+  .status-message.success { color: #56e2b8; }
+  [hidden] { display: none !important; }
+  @media (max-width: 760px) {
+    main { padding: 14px; }
+    .stats { grid-template-columns: 1fr; gap: 8px; }
+    .stat { padding: 11px 13px; }
+    .stat-value { font-size: 20px; }
+    .dashboard-heading { align-items: center; }
+    .panel { padding: 12px; }
+    .topbar { padding: 11px 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">GF</div>
+    <div class="brand-name"><span>GOLD</span>FX</div>
+    <span class="admin-tag">ADMIN</span>
+  </div>
+  <div class="top-actions">
+    <span class="admin-email" id="adminEmail"></span>
+    <button class="btn" id="logoutButton" type="button" hidden>Logout</button>
+  </div>
+</header>
+
+<main>
+  <div class="notice"><strong>DEMO ADMIN ONLY.</strong> Balance changes and withdrawal reviews affect simulated funds only. Real deposits and payouts are not connected.</div>
+
+  <section class="login-card" id="loginPanel">
+    <h1>Admin sign in</h1>
+    <p class="subheading">Use the administrator account created on the server.</p>
+    <form id="loginForm">
+      <label for="email">ADMIN EMAIL</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">PASSWORD</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="btn primary wide" type="submit">Sign in</button>
+    </form>
+    <p class="status-message" id="loginStatus" role="status"></p>
+  </section>
+
+  <section id="dashboard" hidden>
+    <div class="dashboard-heading">
+      <div>
+        <h1>Operations dashboard</h1>
+        <p class="subheading">Manage demo accounts and customer support.</p>
+      </div>
+      <button class="btn" id="refreshButton" type="button">Refresh</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="stat-label">REGISTERED USERS</span><strong class="stat-value" id="userCount">0</strong></div>
+      <div class="stat"><span class="stat-label">PENDING DEMO WITHDRAWALS</span><strong class="stat-value" id="withdrawalCount">0</strong></div>
+      <div class="stat"><span class="stat-label">SUPPORT CONVERSATIONS</span><strong class="stat-value" id="conversationCount">0</strong></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div><h2>Users</h2><p>Adjust demo balances with a reason; actions are recorded.</p></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>USER</th><th>CREATED</th><th>DEMO BALANCE</th><th>STATUS</th><th>DEMO ACCOUNT ACTIONS</th></tr></thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="usersEmpty" hidden>No registered users yet.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div><h2>Withdrawal requests</h2><p>Approvals are simulated; no money is paid out.</p></div>
+      </div>
+      <div class="withdrawal-list" id="withdrawals"></div>
+      <p class="empty" id="withdrawalsEmpty" hidden>No pending demo withdrawal requests.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div><h2>Support inbox</h2><p>Reply to account messages. Never request passwords or wallet recovery phrases.</p></div>
+      </div>
+      <div class="inbox" id="inbox"></div>
+      <p class="empty" id="inboxEmpty" hidden>No support conversations yet.</p>
+    </section>
+    <p class="status-message" id="dashboardStatus" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+  const loginPanel = document.getElementById('loginPanel');
+  const dashboard = document.getElementById('dashboard');
+  const logoutButton = document.getElementById('logoutButton');
+  const loginStatus = document.getElementById('loginStatus');
+  const dashboardStatus = document.getElementById('dashboardStatus');
+
+  function setStatus(element, message, isError = false, isSuccess = false) {
+    element.textContent = message;
+    element.classList.toggle('error', isError);
+    element.classList.toggle('success', isSuccess);
+  }
+
+  async function api(path, options = {}) {
+    const headers = {...(options.headers || {})};
+    if (options.body) headers['Content-Type'] = 'application/json';
+    const response = await fetch(path, {
+      ...options,
+      headers,
+      credentials: 'same-origin'
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'The request could not be completed.');
+    return result;
+  }
+
+  function showDashboard(email) {
+    loginPanel.hidden = true;
+    dashboard.hidden = false;
+    logoutButton.hidden = false;
+    document.getElementById('adminEmail').textContent = email;
+  }
+
+  function formatMoney(value) {
+    return '$' + Number(value).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+
+  function formatDate(seconds) {
+    return new Date(seconds * 1000).toLocaleString();
+  }
+
+  function createButton(label, className, handler) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.textContent = label;
+    button.addEventListener('click', handler);
+    return button;
+  }
+
+  function renderUsers(users) {
+    const rows = document.getElementById('userRows');
+    rows.replaceChildren();
+    document.getElementById('usersEmpty').hidden = users.length > 0;
+    for (const user of users) {
+      const row = document.createElement('tr');
+      const email = document.createElement('td');
+      email.className = 'user-email';
+      email.textContent = user.email;
+      const created = document.createElement('td');
+      created.textContent = formatDate(user.createdAt);
+      const balance = document.createElement('td');
+      balance.className = 'balance';
+      balance.textContent = formatMoney(user.demoBalance);
+      const status = document.createElement('td');
+      const pill = document.createElement('span');
+      pill.className = user.suspended ? 'status-pill suspended' : 'status-pill';
+      pill.textContent = user.suspended ? 'SUSPENDED' : 'ACTIVE';
+      status.appendChild(pill);
+      const actions = document.createElement('td');
+      const actionForm = document.createElement('div');
+      actionForm.className = 'user-actions';
+      const amount = document.createElement('input');
+      amount.type = 'number';
+      amount.step = '0.01';
+      amount.placeholder = '+/- amount';
+      amount.setAttribute('aria-label', `Demo balance adjustment for ${user.email}`);
+      const reason = document.createElement('input');
+      reason.type = 'text';
+      reason.maxLength = 240;
+      reason.placeholder = 'Reason required';
+      reason.setAttribute('aria-label', `Admin action reason for ${user.email}`);
+      const adjust = createButton('Adjust demo balance', 'btn gold', async () => {
+        try {
+          await api('/api/admin/users/adjust-demo-balance', {
+            method: 'POST',
+            body: JSON.stringify({userId: user.id, amount: amount.value, reason: reason.value})
+          });
+          amount.value = '';
+          reason.value = '';
+          setStatus(dashboardStatus, `Demo balance updated for ${user.email}.`, false, true);
+          await refreshDashboard();
+        } catch (error) {
+          setStatus(dashboardStatus, error.message, true);
+        }
+      });
+      actionForm.append(amount, reason, adjust);
+      const suspend = createButton(
+        user.suspended ? 'Reinstate user' : 'Suspend user',
+        user.suspended ? 'btn' : 'btn danger',
+        async () => {
+          if (!reason.value.trim()) {
+            setStatus(dashboardStatus, 'Enter a reason before changing account status.', true);
+            reason.focus();
+            return;
+          }
+          const action = user.suspended ? 'reinstate' : 'suspend';
+          if (!window.confirm(`${action === 'suspend' ? 'Suspend' : 'Reinstate'} ${user.email}?`)) return;
+          try {
+            await api('/api/admin/users/suspension', {
+              method: 'POST',
+              body: JSON.stringify({
+                userId: user.id,
+                suspended: !user.suspended,
+                reason: reason.value
+              })
+            });
+            setStatus(dashboardStatus, `${user.email} ${action}d.`, false, true);
+            await refreshDashboard();
+          } catch (error) {
+            setStatus(dashboardStatus, error.message, true);
+          }
+        }
+      );
+      suspend.classList.add('suspend');
+      actionForm.appendChild(suspend);
+      actions.appendChild(actionForm);
+      row.append(email, created, balance, status, actions);
+      rows.appendChild(row);
+    }
+  }
+
+  function renderWithdrawals(requests) {
+    const container = document.getElementById('withdrawals');
+    container.replaceChildren();
+    document.getElementById('withdrawalsEmpty').hidden = requests.length > 0;
+    for (const request of requests) {
+      const card = document.createElement('article');
+      card.className = 'withdrawal';
+      const head = document.createElement('div');
+      head.className = 'withdrawal-head';
+      const identity = document.createElement('strong');
+      identity.textContent = request.email;
+      const amount = document.createElement('span');
+      amount.className = 'balance';
+      amount.textContent = formatMoney(request.amount);
+      head.append(identity, amount);
+      const requested = document.createElement('p');
+      requested.className = 'muted';
+      requested.textContent = `Request #${request.id} · ${formatDate(request.createdAt)} · DEMO ONLY`;
+      const controls = document.createElement('div');
+      controls.className = 'withdrawal-actions';
+      const note = document.createElement('input');
+      note.type = 'text';
+      note.maxLength = 240;
+      note.placeholder = 'Optional review note';
+      const review = async decision => {
+        try {
+          await api('/api/admin/withdrawals/review', {
+            method: 'POST',
+            body: JSON.stringify({requestId: request.id, decision, note: note.value})
+          });
+          setStatus(dashboardStatus, `Demo withdrawal ${decision}d. No real funds were moved.`, false, true);
+          await refreshDashboard();
+        } catch (error) {
+          setStatus(dashboardStatus, error.message, true);
+        }
+      };
+      controls.append(
+        note,
+        createButton('Approve demo request', 'btn primary', () => review('approve')),
+        createButton('Reject & refund demo balance', 'btn danger', () => review('reject'))
+      );
+      card.append(head, requested, controls);
+      container.appendChild(card);
+    }
+  }
+
+  function renderInbox(messages) {
+    const inbox = document.getElementById('inbox');
+    const drafts = new Map(
+      [...inbox.querySelectorAll('textarea[data-user-id]')].map(textarea => [
+        textarea.dataset.userId,
+        textarea.value
+      ])
+    );
+    inbox.replaceChildren();
+    const threads = new Map();
+    for (const message of messages) {
+      if (!threads.has(message.userId)) {
+        threads.set(message.userId, {userId: message.userId, email: message.email, messages: []});
+      }
+      threads.get(message.userId).messages.push(message);
+    }
+    const conversations = [...threads.values()].sort((a, b) =>
+      b.messages[b.messages.length - 1].createdAt - a.messages[a.messages.length - 1].createdAt
+    );
+    document.getElementById('conversationCount').textContent = String(conversations.length);
+    document.getElementById('inboxEmpty').hidden = conversations.length > 0;
+    for (const thread of conversations) {
+      const card = document.createElement('article');
+      card.className = 'thread';
+      const heading = document.createElement('div');
+      heading.className = 'thread-head';
+      const email = document.createElement('strong');
+      email.textContent = thread.email;
+      const userTag = document.createElement('span');
+      userTag.className = 'muted';
+      userTag.textContent = `User #${thread.userId}`;
+      heading.append(email, userTag);
+      const list = document.createElement('ol');
+      list.className = 'thread-messages';
+      for (const message of thread.messages) {
+        const item = document.createElement('li');
+        item.className = message.sender === 'admin' ? 'message admin' : 'message';
+        const meta = document.createElement('span');
+        meta.className = 'message-meta';
+        meta.textContent = `${message.sender === 'admin' ? 'Admin' : 'User'} · ${formatDate(message.createdAt)}`;
+        const body = document.createElement('span');
+        body.textContent = message.message;
+        item.append(meta, body);
+        list.appendChild(item);
+      }
+      const form = document.createElement('form');
+      form.className = 'reply-form';
+      const textarea = document.createElement('textarea');
+      textarea.maxLength = 500;
+      textarea.required = true;
+      textarea.placeholder = 'Write a support reply';
+      textarea.dataset.userId = String(thread.userId);
+      textarea.value = drafts.get(String(thread.userId)) || '';
+      textarea.setAttribute('aria-label', `Reply to ${thread.email}`);
+      const reply = document.createElement('button');
+      reply.className = 'btn primary';
+      reply.type = 'submit';
+      reply.textContent = 'Reply';
+      form.append(textarea, reply);
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        try {
+          await api('/api/admin/support/reply', {
+            method: 'POST',
+            body: JSON.stringify({userId: thread.userId, message: textarea.value})
+          });
+          setStatus(dashboardStatus, `Reply sent to ${thread.email}.`, false, true);
+          await refreshDashboard();
+        } catch (error) {
+          setStatus(dashboardStatus, error.message, true);
+        }
+      });
+      card.append(heading, list, form);
+      inbox.appendChild(card);
+    }
+  }
+
+  async function refreshDashboard() {
+    const data = await api('/api/admin/overview');
+    document.getElementById('userCount').textContent = String(data.users.length);
+    document.getElementById('withdrawalCount').textContent = String(data.pendingWithdrawals.length);
+    renderUsers(data.users);
+    renderWithdrawals(data.pendingWithdrawals);
+    renderInbox(data.messages);
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    setStatus(loginStatus, 'Signing in…');
+    try {
+      const result = await api('/api/admin/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+        })
+      });
+      document.getElementById('password').value = '';
+      showDashboard(result.email);
+      await refreshDashboard();
+      setStatus(dashboardStatus, 'Signed in. All controls are demo-only.', false, true);
+    } catch (error) {
+      setStatus(loginStatus, error.message, true);
+    }
+  });
+
+  document.getElementById('refreshButton').addEventListener('click', async () => {
+    try {
+      await refreshDashboard();
+      setStatus(dashboardStatus, 'Dashboard refreshed.', false, true);
+    } catch (error) {
+      setStatus(dashboardStatus, error.message, true);
+    }
+  });
+
+  logoutButton.addEventListener('click', async () => {
+    try {
+      await api('/api/admin/logout', {method: 'POST', body: '{}'});
+      dashboard.hidden = true;
+      loginPanel.hidden = false;
+      logoutButton.hidden = true;
+      document.getElementById('adminEmail').textContent = '';
+      setStatus(loginStatus, 'Signed out.');
+    } catch (error) {
+      setStatus(dashboardStatus, error.message, true);
+    }
+  });
+
+  async function restoreAdminSession() {
+    const result = await api('/api/admin/me');
+    if (!result.authenticated) return;
+    showDashboard(result.email);
+    await refreshDashboard();
+  }
+
+  restoreAdminSession().catch(error => setStatus(loginStatus, error.message, true));
+  window.setInterval(() => {
+    if (dashboard.hidden) return;
+    refreshDashboard().catch(error => setStatus(dashboardStatus, error.message, true));
+  }, 15000);
+</script>
+</body>
+</html>

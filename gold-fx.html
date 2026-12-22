@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold FX — Trading</title>
+<style>
+  :root {
+    --bg: #090f1c;
+    --header: #111827;
+    --panel: #111827;
+    --panel-soft: #1a2334;
+    --border: #253149;
+    --text: #edf2f7;
+    --muted: #7f8aa3;
+    --green: #20d7a5;
+    --green-dark: #16bc91;
+    --red: #ef4d59;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #050912;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  button, input, select { font: inherit; }
+
+  .app {
+    min-height: 100vh;
+    max-width: 520px;
+    margin: 0 auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    height: 68px;
+    background: var(--header);
+    border-bottom: 1px solid #1d2638;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #0c1624;
+    background: var(--green);
+    font-weight: 900;
+  }
+
+  .brand-name {
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 0.82;
+    letter-spacing: 0.5px;
+  }
+
+  .brand-name span {
+    display: block;
+    color: var(--green);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mode-select {
+    appearance: none;
+    color: var(--muted);
+    border: 1px solid var(--green);
+    border-radius: 7px;
+    height: 34px;
+    padding: 0 9px;
+    font-size: 12px;
+    background: transparent;
+  }
+
+  .mode-select option { background: var(--header); color: var(--text); }
+
+  .help-btn, .theme-btn, .menu-btn {
+    border: 0;
+    color: var(--text);
+    background: transparent;
+  }
+
+  .help-btn {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--green);
+    border-radius: 7px;
+  }
+
+  .theme-btn { width: 34px; height: 34px; font-size: 19px; }
+  .menu-btn { font-size: 26px; width: 24px; }
+
+  main {
+    flex: 1;
+    padding: 16px 16px 12px;
+  }
+
+  .account-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .account-status {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .auth-actions { display: flex; gap: 7px; }
+
+  .auth-btn {
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .auth-btn.primary {
+    border-color: var(--green);
+    background: var(--green);
+    color: #061411;
+  }
+
+  .market-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr 85px 48px;
+    align-items: center;
+    margin-top: 16px;
+  }
+
+  .demo-withdrawal-action {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 9px;
+  }
+
+  .demo-withdrawal-action span {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .summary-label {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+
+  .balance-value, .price-value {
+    display: block;
+    margin-top: 3px;
+    font-size: 17px;
+  }
+
+  .balance-value {
+    color: var(--green);
+  }
+
+  .price-value {
+    font-family: "Courier New", monospace;
+  }
+
+  .live-badge {
+    height: 30px;
+    border: 0;
+    border-radius: 6px;
+    background: #1c2635;
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  .live-badge span {
+    color: var(--green);
+  }
+
+  .asset-badge {
+    justify-self: end;
+    background: #1e2a3a;
+    border-radius: 7px;
+    height: 30px;
+    padding: 0 10px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+  }
+
+  .chart-wrap {
+    height: 430px;
+    margin-top: 12px;
+    position: relative;
+    border: 1px solid #38404c;
+    background: #050608;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  #tradingview_chart {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: #050608;
+  }
+
+  #tradingview_chart iframe {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  #chart {
+    display: none;
+    z-index: 1;
+  }
+
+  .chart-wrap svg { touch-action: none; cursor: grab; }
+  .chart-wrap svg:active { cursor: grabbing; }
+
+  .chart-live-button {
+    position: absolute;
+    top: 8px;
+    right: 42px;
+    z-index: 3;
+    padding: 5px 8px;
+    border: 1px solid #287b75;
+    border-radius: 5px;
+    background: #102b2b;
+    color: #63d8ca;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .chart-live-button[hidden] { display: none; }
+
+  .timeframe-label {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: #e7e9ed;
+    font-size: 12px;
+    line-height: 1.15;
+    pointer-events: none;
+  }
+
+  .timeframe-label strong {
+    color: #58a8ff;
+    font-size: 13px;
+  }
+
+  .timeframe-toolbar { margin-top: 12px; }
+
+  .timeframe-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .timeframe-caption {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .timeframe-button {
+    flex: 0 0 38px;
+    height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .timeframe-button.active {
+    border-color: var(--green);
+    background: #102b2b;
+    color: var(--green);
+  }
+
+  .chart-wrap svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .price-labels {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 30px;
+    width: 16.6667%;
+    z-index: 2;
+    border-left: 1px solid #454b55;
+    background: rgba(0, 0, 0, 0.94);
+    pointer-events: none;
+  }
+
+  .price-label {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+    color: #c1c5cb;
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+  }
+
+  .current-price {
+    position: absolute;
+    right: 0;
+    width: 100%;
+    min-height: 38px;
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    background: #279d96;
+    color: white;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    transform: translateY(-50%);
+  }
+
+  .current-price small { font-size: 10px; }
+
+  .time-row {
+    position: absolute;
+    left: 8px;
+    right: 16.6667%;
+    bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    color: #b6bbc3;
+    font-size: 10px;
+  }
+
+  .trade-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .order-ticket {
+    margin-top: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+  }
+
+  .order-ticket-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .order-ticket-heading strong {
+    font-size: 13px;
+    letter-spacing: 0.4px;
+  }
+
+  .order-ticket-heading p,
+  .order-ticket-entry span,
+  .field-hint {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .order-ticket-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 9px 10px;
+    border-radius: 7px;
+    background: #0b1220;
+  }
+
+  .order-ticket-entry strong {
+    color: var(--green);
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+  }
+
+  .trade-btn {
+    height: 62px;
+    border: 0;
+    border-radius: 10px;
+    color: white;
+    font-size: 22px;
+    font-weight: 900;
+  }
+
+  .buy-btn { background: var(--green); }
+  .sell-btn { background: var(--red); }
+
+  .trade-progress {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+
+  .trade-progress[hidden] { display: none; }
+
+  .trade-progress-heading,
+  .trade-progress-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .trade-progress-heading { font-size: 12px; }
+  .trade-progress-heading span,
+  .trade-progress-item-header span,
+  .trade-progress-prices { color: var(--muted); }
+
+  .trade-progress-item {
+    padding-top: 9px;
+    margin-top: 9px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .trade-progress-item-header strong { font-size: 12px; }
+  .trade-progress-prices { margin-top: 4px; font-size: 11px; }
+
+  .trade-position-controls { display: flex; align-items: center; gap: 8px; }
+  .trade-close-btn {
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--red);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .trade-progress-item.loss strong,
+  .trade-progress-item.loss .trade-progress-item-header span { color: var(--red); }
+
+  .trade-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .field label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .field input {
+    width: 100%;
+    height: 54px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #1a2334;
+    color: var(--text);
+    padding: 0 14px;
+    font-size: 17px;
+  }
+
+  .field input:focus {
+    outline: 1px solid var(--green);
+  }
+
+  .trade-range {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 8px;
+  }
+
+  .field-hint { margin-top: 7px; }
+
+  .trade-chart-note {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .real-account-panel {
+    margin: 12px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+
+  .real-account-panel[hidden] { display: none; }
+  #demoMarketSummary[hidden],
+  #demoTradingInterface[hidden] { display: none; }
+
+  .real-account-heading,
+  .real-account-activity-heading,
+  .real-account-balance-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .real-account-eyebrow,
+  .real-account-activity-heading span {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.7px;
+  }
+
+  .real-account-panel h2 { margin-top: 4px; font-size: 19px; }
+
+  .real-account-badge {
+    padding: 6px 8px;
+    border: 1px solid #735b1d;
+    border-radius: 20px;
+    color: #fbbf24;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+
+  .real-account-intro {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .real-account-balance {
+    margin-top: 16px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel-soft);
+  }
+
+  .real-account-balance-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .real-account-balance-value {
+    display: block;
+    margin-top: 6px;
+    color: var(--green);
+    font-size: 27px;
+    font-weight: 800;
+  }
+
+  .real-account-currency { color: var(--muted); font-size: 12px; }
+  .real-account-balance small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+
+  .real-account-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .real-account-action {
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #1a2334;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .real-account-action.primary {
+    border-color: var(--green);
+    background: var(--green);
+    color: #061411;
+  }
+
+  .real-account-status {
+    margin-top: 12px;
+    padding: 10px 11px;
+    border: 1px solid #51431e;
+    border-radius: 7px;
+    background: #221e12;
+    color: #fbbf24;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .real-deposit-panel {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #0c1421;
+  }
+
+  .real-deposit-panel[hidden] { display: none; }
+  .real-deposit-panel h3 { font-size: 13px; }
+
+  .real-deposit-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .real-deposit-tab {
+    min-height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .real-deposit-tab[aria-pressed="true"] {
+    border-color: var(--green);
+    color: var(--green);
+    background: #102b2b;
+  }
+
+  .real-deposit-preview {
+    margin-top: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel);
+    text-align: center;
+  }
+
+  .real-deposit-preview h4 { font-size: 13px; }
+  .real-deposit-preview > p { margin-top: 5px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+
+  .real-deposit-qr-frame {
+    display: grid;
+    place-items: center;
+    margin: 12px auto;
+    padding: 10px;
+    border-radius: 12px;
+    background: white;
+  }
+
+  .real-deposit-qr {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+
+  .real-deposit-details {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 11px;
+    border-radius: 7px;
+    background: #1a2334;
+    text-align: left;
+  }
+
+  .real-deposit-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+  }
+
+  .real-deposit-detail span { color: var(--muted); }
+  .real-deposit-detail strong { text-align: right; }
+
+  .real-deposit-warning {
+    margin-top: 8px;
+    padding: 9px;
+    border: 1px solid #735b1d;
+    border-radius: 7px;
+    background: #221e12;
+    color: #fbbf24;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .real-account-activity {
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+  }
+
+  .real-account-activity-heading h3 { font-size: 13px; }
+
+  .real-account-empty {
+    margin-top: 11px;
+    padding: 17px 12px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .real-account-empty strong { display: block; font-size: 12px; }
+  .real-account-empty p { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+  .bottom-nav {
+    height: 66px;
+    border-top: 1px solid #1d2638;
+    background: #111827;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .nav-item {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .nav-item.active {
+    color: var(--green);
+  }
+
+  .nav-icon {
+    width: 20px;
+    height: 16px;
+    position: relative;
+  }
+
+  .trade-icon::before, .trade-icon::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 3px;
+    background: currentColor;
+  }
+
+  .trade-icon::before { height: 11px; left: 3px; box-shadow: 6px -5px 0 currentColor, 12px 3px 0 currentColor; }
+  .trade-icon::after { height: 7px; left: 9px; }
+
+  .chat-icon {
+    border: 2px solid currentColor;
+    border-radius: 3px;
+  }
+
+  .trophy-icon {
+    border: 2px solid currentColor;
+    border-bottom-width: 4px;
+  }
+
+  .medal-icon {
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 7, 15, 0.78);
+  }
+
+  .modal-backdrop[hidden] { display: none; }
+
+  .auth-modal {
+    width: min(390px, 100%);
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--header);
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.55);
+  }
+
+  .auth-modal h2 { margin-bottom: 16px; font-size: 21px; }
+
+  .auth-modal label {
+    display: block;
+    margin: 12px 0 6px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .auth-modal input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--panel-soft);
+    color: var(--text);
+  }
+
+  .auth-modal input:focus { outline: 1px solid var(--green); }
+  .auth-modal .auth-btn { margin-top: 16px; }
+  .auth-modal .auth-btn.primary { width: 100%; }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .auth-modal p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+  .auth-message {
+    min-height: 18px;
+    margin-top: 10px;
+    color: #f59e0b;
+    font-size: 12px;
+  }
+
+  .chat-thread {
+    display: grid;
+    align-content: start;
+    gap: 7px;
+    max-height: 220px;
+    min-height: 80px;
+    overflow-y: auto;
+    margin-top: 12px;
+    padding: 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #0b1220;
+  }
+
+  .chat-entry {
+    max-width: 90%;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: var(--panel-soft);
+    color: var(--text);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .chat-entry.admin { justify-self: end; border: 1px solid #1e6559; }
+  .chat-entry small { display: block; margin-bottom: 3px; color: var(--muted); font-size: 9px; }
+
+  @media (max-width: 420px) {
+    .app { max-width: 100%; }
+    main { padding-left: 12px; padding-right: 12px; }
+    .chart-wrap { height: 390px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">GF</div>
+      <div class="brand-name"><span>GOLD</span>FX</div>
+    </div>
+    <div class="top-actions">
+      <select class="mode-select" id="accountMode" aria-label="Account mode">
+        <option value="demo">DEMO</option>
+        <option value="real">REAL</option>
+      </select>
+      <button class="help-btn" aria-label="Help">?</button>
+      <button class="theme-btn" aria-label="Theme">☼</button>
+      <button class="menu-btn" aria-label="Menu">⋮</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="account-row">
+      <span class="account-status" id="accountStatus">Guest demo account</span>
+      <div class="auth-actions">
+        <button class="auth-btn" id="openLogin" type="button">Login</button>
+        <button class="auth-btn primary" id="openRegister" type="button">Register</button>
+        <button class="auth-btn" id="logoutButton" type="button" hidden>Logout</button>
+      </div>
+    </div>
+
+    <div class="market-summary" id="demoMarketSummary">
+      <div>
+        <div class="summary-label" id="balanceLabel">DEMO BALANCE</div>
+        <span class="balance-value" id="balance">$10,000.00</span>
+      </div>
+      <div>
+        <div class="summary-label">PRICE</div>
+        <span class="price-value" id="price">3769.806</span>
+      </div>
+    </div>
+    <div class="demo-withdrawal-action" id="demoWithdrawalAction">
+      <button class="auth-btn" id="openDemoWithdrawal" type="button">Request demo withdrawal</button>
+      <span id="demoWithdrawalStatus" role="status">Demo only. Requests require admin review; no money is paid out.</span>
+    </div>
+
+    <section class="real-account-panel" id="realAccountPanel" hidden aria-label="Real account dashboard">
+      <div class="real-account-heading">
+        <div>
+          <span class="real-account-eyebrow">ACCOUNT OVERVIEW</span>
+          <h2>REAL ACCOUNT</h2>
+        </div>
+        <span class="real-account-badge" id="realAccountBadge">PREVIEW</span>
+      </div>
+      <p class="real-account-intro">View your verified real balance and account activity. This screen does not process payments or trades.</p>
+      <div class="real-account-balance">
+        <div class="real-account-balance-row">
+          <div>
+            <span class="real-account-balance-label">AVAILABLE BALANCE</span>
+            <strong class="real-account-balance-value" id="realAccountBalance">$0.00</strong>
+          </div>
+          <span class="real-account-currency">USD</span>
+        </div>
+        <small>Only provider-verified funds can appear here.</small>
+      </div>
+      <div class="real-account-actions">
+        <button class="real-account-action primary" id="realDepositButton" type="button" aria-controls="realDepositPanel" aria-expanded="false">Deposit funds</button>
+        <button class="real-account-action" id="realWithdrawButton" type="button">Withdraw</button>
+      </div>
+      <div class="real-account-status" id="realAccountStatus" role="status"></div>
+      <section class="real-deposit-panel" id="realDepositPanel" hidden aria-label="Cryptocurrency deposit QR codes">
+        <h3>Complete your deposit</h3>
+        <p class="real-account-intro">Choose the asset and scan its QR code with a compatible wallet.</p>
+        <div class="real-deposit-tabs" role="group" aria-label="Choose deposit asset">
+          <button class="real-deposit-tab" type="button" data-deposit-asset="usdt" aria-pressed="true">USDT</button>
+          <button class="real-deposit-tab" type="button" data-deposit-asset="btc" aria-pressed="false">BTC</button>
+        </div>
+        <div class="real-deposit-preview">
+          <h4 id="depositAssetTitle">USDT deposit QR</h4>
+          <p id="depositAssetTip">Verify the exact USDT network and recipient in your wallet.</p>
+          <div class="real-deposit-qr-frame">
+            <img class="real-deposit-qr" id="depositQrImage" src="/assets/usdt-deposit.jpeg" alt="User-provided USDT deposit QR code">
+          </div>
+          <div class="real-deposit-details">
+            <div class="real-deposit-detail"><span>Asset</span><strong id="depositAssetValue">USDT</strong></div>
+            <div class="real-deposit-detail"><span>Network</span><strong>Not verified — check wallet</strong></div>
+            <div class="real-deposit-detail"><span>Payment status</span><strong>Not connected</strong></div>
+          </div>
+        </div>
+        <p class="real-deposit-warning">These are static QR images, not provider-generated payment requests. No amount-specific order, expiry, payment detection, or balance credit is available. Verify the recipient and network before sending; transfers may be irreversible.</p>
+      </section>
+      <section class="real-account-activity" aria-label="Recent account activity">
+        <div class="real-account-activity-heading">
+          <h3>Recent activity</h3>
+          <span>TRANSACTIONS</span>
+        </div>
+        <div class="real-account-empty">
+          <strong>No transactions to show</strong>
+          <p>Verified deposits and withdrawals will appear here after payment services are connected.</p>
+        </div>
+      </section>
+    </section>
+
+    <section id="demoTradingInterface" aria-label="Demo trading">
+    <div class="timeframe-toolbar">
+      <span class="timeframe-caption">TIMEFRAME</span>
+      <div class="timeframe-controls" role="group" aria-label="Chart timeframe">
+        <button class="timeframe-button active" type="button" data-timeframe="M1" aria-pressed="true">M1</button>
+        <button class="timeframe-button" type="button" data-timeframe="M2" aria-pressed="false">M2</button>
+        <button class="timeframe-button" type="button" data-timeframe="M3" aria-pressed="false">M3</button>
+        <button class="timeframe-button" type="button" data-timeframe="M4" aria-pressed="false">M4</button>
+        <button class="timeframe-button" type="button" data-timeframe="M6" aria-pressed="false">M6</button>
+        <button class="timeframe-button" type="button" data-timeframe="M10" aria-pressed="false">M10</button>
+        <button class="timeframe-button" type="button" data-timeframe="M12" aria-pressed="false">M12</button>
+        <button class="timeframe-button" type="button" data-timeframe="M15" aria-pressed="false">M15</button>
+        <button class="timeframe-button" type="button" data-timeframe="M20" aria-pressed="false">M20</button>
+        <button class="timeframe-button" type="button" data-timeframe="M30" aria-pressed="false">M30</button>
+        <button class="timeframe-button" type="button" data-timeframe="H1" aria-pressed="false">H1</button>
+        <button class="timeframe-button" type="button" data-timeframe="H2" aria-pressed="false">H2</button>
+        <button class="timeframe-button" type="button" data-timeframe="H3" aria-pressed="false">H3</button>
+        <button class="timeframe-button" type="button" data-timeframe="H4" aria-pressed="false">H4</button>
+        <button class="timeframe-button" type="button" data-timeframe="H6" aria-pressed="false">H6</button>
+        <button class="timeframe-button" type="button" data-timeframe="H8" aria-pressed="false">H8</button>
+        <button class="timeframe-button" type="button" data-timeframe="H12" aria-pressed="false">H12</button>
+        <button class="timeframe-button" type="button" data-timeframe="D1" aria-pressed="false">D1</button>
+        <button class="timeframe-button" type="button" data-timeframe="W1" aria-pressed="false">W1</button>
+        <button class="timeframe-button" type="button" data-timeframe="MN" aria-pressed="false">MN</button>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <svg id="chart" viewBox="0 0 600 430" preserveAspectRatio="none"></svg>
+      <div class="price-labels" id="priceLabels"></div>
+      <div class="time-row">
+        <span id="time1">18:25</span>
+        <span id="time2">18:30</span>
+        <span id="time3">18:35</span>
+      </div>
+      <button class="chart-live-button" id="chartLiveButton" type="button" hidden>Go to live</button>
+      <div id="tradingview_chart" aria-label="TradingView chart">
+        <iframe
+          title="TradingView chart"
+          src="https://s.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&amp;interval=1&amp;timezone=Etc%2FUTC&amp;theme=dark&amp;style=1&amp;locale=en&amp;hideideas=1&amp;hide_legend=1&amp;hide_top_toolbar=1&amp;hide_side_toolbar=1"
+          frameborder="0"
+          allowtransparency="true">
+        </iframe>
+      </div>
+    </div>
+
+    <section class="order-ticket" aria-labelledby="orderTicketTitle">
+      <div class="order-ticket-heading">
+        <div>
+          <strong id="orderTicketTitle">DEMO MARKET ORDER</strong>
+          <p>Choose your size and optional exit levels, then enter with BUY or SELL.</p>
+        </div>
+      </div>
+      <div class="order-ticket-entry">
+        <span>Market entry · simulated quote</span>
+        <strong id="entryQuote">—</strong>
+      </div>
+
+      <div class="trade-fields">
+        <div class="field">
+          <label for="amount">TRADE AMOUNT</label>
+          <input id="amount" type="number" value="1" min="1" max="300000" step="1">
+          <div class="trade-range">$1.00 minimum · up to $300,000.00</div>
+        </div>
+        <div class="field">
+          <label for="stoploss">STOP LOSS PRICE</label>
+          <input id="stoploss" type="number" value="" placeholder="Optional" min="0.001" step="0.001" inputmode="decimal">
+          <div class="field-hint">Optional exit if price moves against you.</div>
+        </div>
+        <div class="field">
+          <label for="takeprofit">TAKE PROFIT PRICE</label>
+          <input id="takeprofit" type="number" value="" placeholder="Optional" min="0.001" step="0.001" inputmode="decimal" aria-describedby="takeProfitHint">
+          <div class="field-hint" id="takeProfitHint">Enter a target price: above entry for BUY, below entry for SELL.</div>
+        </div>
+      </div>
+
+      <div class="trade-actions">
+        <button class="trade-btn buy-btn" id="buyBtn" type="button">BUY</button>
+        <button class="trade-btn sell-btn" id="sellBtn" type="button">SELL</button>
+      </div>
+      <p class="trade-chart-note" id="tradeChartNote">Demo only. Entry executes at the simulated quote above. The demo position closes when SL/TP is reached or you close it manually; these orders are not sent to TradingView or a broker.</p>
+    </section>
+
+    <section class="trade-progress" id="tradeProgress" aria-label="Trade progress" aria-live="polite" hidden>
+      <div class="trade-progress-heading">
+        <strong>Open positions</strong>
+        <span>Stay open until SL/TP or manual close</span>
+      </div>
+      <div class="trade-progress-list" id="tradeProgressList"></div>
+    </section>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active"><span class="nav-icon trade-icon"></span><span id="primaryNavLabel">TRADE</span></button>
+    <button class="nav-item"><span class="nav-icon chat-icon"></span><span>CHAT</span></button>
+    <button class="nav-item"><span class="nav-icon trophy-icon"></span><span>TOP</span></button>
+    <button class="nav-item"><span class="nav-icon medal-icon"></span><span>TOURS</span></button>
+  </nav>
+</div>
+
+<div class="modal-backdrop" id="chatModal" hidden>
+  <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+    <h2 id="chatTitle">Gold FX chat</h2>
+    <p>Send a message to account support. Never send passwords or wallet recovery phrases.</p>
+    <label for="chatMessage">MESSAGE</label>
+    <input id="chatMessage" type="text" maxlength="500" autocomplete="off">
+    <button class="auth-btn primary" id="sendChatMessage" type="button">Send</button>
+    <div class="chat-thread" id="chatMessages" role="log" aria-live="polite"></div>
+    <div class="auth-message" id="chatStatus" role="status"></div>
+    <div class="modal-footer">
+      <button class="auth-btn" type="button" data-close-modal>Close</button>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="demoWithdrawalModal" hidden>
+  <form class="auth-modal" id="demoWithdrawalForm" role="dialog" aria-modal="true" aria-labelledby="demoWithdrawalTitle">
+    <h2 id="demoWithdrawalTitle">Request a demo withdrawal</h2>
+    <p>This request only changes simulated demo funds. It does not send money.</p>
+    <label for="demoWithdrawalAmount">AMOUNT (USD)</label>
+    <input id="demoWithdrawalAmount" type="number" min="1" step="0.01" value="25" required>
+    <button class="auth-btn primary" type="submit">Send for admin review</button>
+    <div class="auth-message" id="demoWithdrawalMessage" role="status"></div>
+    <div class="modal-footer">
+      <button class="auth-btn" type="button" data-close-modal>Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="loginModal" hidden>
+  <form class="auth-modal" id="loginForm" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <h2 id="loginTitle">Login to Gold FX</h2>
+    <label for="loginEmail">EMAIL ADDRESS</label>
+    <input id="loginEmail" type="email" autocomplete="email" required>
+    <label for="loginPassword">PASSWORD</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required>
+    <button class="auth-btn primary" type="submit">Login</button>
+    <div class="modal-footer">
+      <button class="auth-btn" id="openForgotPassword" type="button">Forgot password?</button>
+      <button class="auth-btn" id="loginToRegister" type="button">Create account</button>
+      <button class="auth-btn" type="button" data-close-modal>Close</button>
+    </div>
+    <div class="auth-message" id="loginMessage" role="status"></div>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="registerModal" hidden>
+  <form class="auth-modal" id="registerForm" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+    <h2 id="registerTitle">Create Account</h2>
+    <label for="registerEmail">EMAIL ADDRESS</label>
+    <input id="registerEmail" type="email" autocomplete="email" required>
+    <label for="registerPassword">PASSWORD (8–128 CHARACTERS)</label>
+    <input id="registerPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+    <button class="auth-btn primary" type="submit">Register</button>
+    <div class="modal-footer">
+      <button class="auth-btn" id="registerToLogin" type="button">Already registered? Login</button>
+      <button class="auth-btn" type="button" data-close-modal>Close</button>
+    </div>
+    <div class="auth-message" id="registerMessage" role="status"></div>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="forgotPasswordModal" hidden>
+  <form class="auth-modal" id="forgotPasswordForm" role="dialog" aria-modal="true" aria-labelledby="forgotPasswordTitle">
+    <h2 id="forgotPasswordTitle">Reset your password</h2>
+    <p>We’ll email a one-time link if an account exists for that address.</p>
+    <label for="resetEmail">EMAIL ADDRESS</label>
+    <input id="resetEmail" type="email" autocomplete="email" required>
+    <button class="auth-btn primary" type="submit">Email reset link</button>
+    <div class="modal-footer">
+      <button class="auth-btn" type="button" data-close-modal>Close</button>
+    </div>
+    <div class="auth-message" id="forgotPasswordMessage" role="status"></div>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="resetPasswordModal" hidden>
+  <form class="auth-modal" id="resetPasswordForm" role="dialog" aria-modal="true" aria-labelledby="resetPasswordTitle">
+    <h2 id="resetPasswordTitle">Choose a new password</h2>
+    <input id="resetToken" type="hidden">
+    <label for="newPassword">NEW PASSWORD (8–128 CHARACTERS)</label>
+    <input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+    <label for="confirmPassword">CONFIRM NEW PASSWORD</label>
+    <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+    <button class="auth-btn primary" type="submit">Update password</button>
+    <div class="modal-footer">
+      <button class="auth-btn" type="button" data-close-modal>Close</button>
+    </div>
+    <div class="auth-message" id="resetPasswordMessage" role="status"></div>
+  </form>
+</div>
+
+<script>
+  if (location.protocol === 'file:') {
+    location.replace('http://127.0.0.1:8000/gold-fx.html' + location.search + location.hash);
+  }
+
+  let accountMode = 'demo';
+  let demoBalance = 10000;
+  let realBalance = 0;
+  let balance = 10000;
+  let reservedBalance = 0;
+  let currentUser = null;
+  let activeTrades = [];
+  let completedTrades = [];
+  let nextTradeId = 1;
+  let chartScale = null;
+  let dragState = null;
+  let chartPanState = null;
+  const screenshotReference = {
+    open: 3767.489,
+    high: 3770.113,
+    low: 3767.141,
+    close: 3769.806
+  };
+  let price = screenshotReference.close;
+  const startingPrice = price;
+  const timeframeIntervals = {
+    M1: 60 * 1000,
+    M2: 2 * 60 * 1000,
+    M3: 3 * 60 * 1000,
+    M4: 4 * 60 * 1000,
+    M5: 5 * 60 * 1000,
+    M6: 6 * 60 * 1000,
+    M10: 10 * 60 * 1000,
+    M12: 12 * 60 * 1000,
+    M15: 15 * 60 * 1000,
+    M20: 20 * 60 * 1000,
+    M30: 30 * 60 * 1000,
+    H1: 60 * 60 * 1000,
+    H2: 2 * 60 * 60 * 1000,
+    H3: 3 * 60 * 60 * 1000,
+    H4: 4 * 60 * 60 * 1000,
+    H6: 6 * 60 * 60 * 1000,
+    H8: 8 * 60 * 60 * 1000,
+    H12: 12 * 60 * 60 * 1000,
+    D1: 24 * 60 * 60 * 1000,
+    W1: 7 * 24 * 60 * 60 * 1000,
+    MN: 30 * 24 * 60 * 60 * 1000
+  };
+  let selectedTimeframe = 'M1';
+  let candleInterval = timeframeIntervals[selectedTimeframe];
+  const maxCandles = 2000;
+  const visibleCandleCount = 18;
+  const chartLeftPaddingBars = 1;
+  const chartRightPaddingSquares = 4;
+  const chartGridColumns = 10;
+  let chartStartIndex = 0;
+  let candleOpen = price;
+  let candleStart = Date.now();
+  let momentum = 0;
+  let candles = [];
+
+  const chart = document.getElementById('chart');
+  const priceLabels = document.getElementById('priceLabels');
+  const priceEl = document.getElementById('price');
+  const entryQuoteEl = document.getElementById('entryQuote');
+  const amountInput = document.getElementById('amount');
+  const balanceEl = document.getElementById('balance');
+  const balanceLabelEl = document.getElementById('balanceLabel');
+  const accountModeSelect = document.getElementById('accountMode');
+  const accountStatus = document.getElementById('accountStatus');
+  const chartLiveButton = document.getElementById('chartLiveButton');
+  const tradeProgress = document.getElementById('tradeProgress');
+  const tradeProgressList = document.getElementById('tradeProgressList');
+  const buyButton = document.getElementById('buyBtn');
+  const sellButton = document.getElementById('sellBtn');
+  const ns = 'http://www.w3.org/2000/svg';
+
+  function showModal(id) {
+    document.getElementById(id).hidden = false;
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).hidden = true;
+  }
+
+  function updateAccountDisplay() {
+    const isReal = accountMode === 'real';
+    const visibleBalance = isReal ? realBalance : balance;
+    balanceLabelEl.textContent = isReal ? 'REAL BALANCE' : 'DEMO BALANCE';
+    balanceEl.textContent = '$' + visibleBalance.toLocaleString('en-US', {minimumFractionDigits: 2});
+
+    if (isReal) {
+      accountStatus.textContent = currentUser
+        ? `${currentUser.email} · REAL account · chart available`
+        : 'REAL selected · register or log in';
+    } else {
+      accountStatus.textContent = currentUser
+        ? `${currentUser.email} · DEMO account`
+        : 'Guest demo account';
+    }
+
+    document.getElementById('openLogin').hidden = Boolean(currentUser);
+    document.getElementById('openRegister').hidden = Boolean(currentUser);
+    document.getElementById('logoutButton').hidden = !currentUser;
+    document.getElementById('realAccountPanel').hidden = !isReal;
+    document.getElementById('demoMarketSummary').hidden = isReal;
+    document.getElementById('demoWithdrawalAction').hidden = isReal;
+    document.getElementById('demoTradingInterface').hidden = false;
+    document.getElementById('realAccountBalance').textContent = currentUser
+      ? '$' + realBalance.toLocaleString('en-US', {minimumFractionDigits: 2})
+      : '—';
+    document.getElementById('realAccountBadge').textContent = currentUser ? 'PREVIEW' : 'SIGN IN REQUIRED';
+    document.getElementById('realAccountStatus').textContent = currentUser
+      ? 'Deposits and withdrawals are not connected yet. No funds can be moved from this screen.'
+      : 'Sign in or create an account to view your REAL account balance and activity.';
+    document.getElementById('primaryNavLabel').textContent = isReal ? 'ACCOUNT' : 'TRADE';
+    if (!isReal) {
+      document.getElementById('realDepositPanel').hidden = true;
+      document.getElementById('realDepositButton').textContent = 'Deposit funds';
+      document.getElementById('realDepositButton').setAttribute('aria-expanded', 'false');
+    }
+    document.getElementById('tradeChartNote').textContent = isReal
+      ? 'REAL account: chart is visible, but prices are simulated until a real market feed is connected. No real-money orders can be placed here.'
+      : 'Demo only. Entry executes at the simulated quote above. The demo position closes when SL/TP is reached or you close it manually; these orders are not sent to TradingView or a broker.';
+    buyButton.disabled = isReal;
+    sellButton.disabled = isReal;
+    document.getElementById('amount').disabled = isReal;
+    document.getElementById('stoploss').disabled = isReal;
+    document.getElementById('takeprofit').disabled = isReal;
+    buyButton.title = isReal ? 'Real-money trading is not available.' : '';
+    sellButton.title = isReal ? 'Real-money trading is not available.' : '';
+  }
+
+  async function postJson(path, payload) {
+    let response;
+    try {
+      response = await fetch(path, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+    } catch (error) {
+      throw new Error('The Gold FX server is not running. Start the server and try again.');
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    let result;
+    if (contentType.includes('application/json')) {
+      result = await response.json();
+    } else {
+      throw new Error('The server returned an unexpected response. Open this site through http://127.0.0.1:8000.');
+    }
+    if (!response.ok) throw new Error(result.error || 'Request failed. Please try again.');
+    return result;
+  }
+
+  async function restoreSession() {
+    try {
+      const response = await fetch('/api/me', {credentials: 'same-origin'});
+      const account = await response.json();
+      currentUser = account.authenticated ? {email: account.email} : null;
+      if (account.authenticated) {
+        demoBalance = Number(account.demoBalance) || 0;
+        balance = demoBalance;
+        realBalance = Number(account.realBalance) || 0;
+      } else {
+        realBalance = 0;
+      }
+    } catch (error) {
+      accountStatus.textContent = 'Could not check your sign-in. Please refresh.';
+    }
+    updateAccountDisplay();
+  }
+
+  const authReady = restoreSession();
+
+  accountModeSelect.addEventListener('change', async () => {
+    await authReady;
+    accountMode = accountModeSelect.value === 'real' ? 'real' : 'demo';
+    updateAccountDisplay();
+    if (accountMode === 'real' && !currentUser) showModal('registerModal');
+    if (accountMode === 'demo' && !currentUser) closeModal('registerModal');
+  });
+
+  document.getElementById('realDepositButton').addEventListener('click', () => {
+    if (!currentUser) {
+      showModal('registerModal');
+      return;
+    }
+    const depositPanel = document.getElementById('realDepositPanel');
+    const showDepositPanel = depositPanel.hidden;
+    depositPanel.hidden = !showDepositPanel;
+    document.getElementById('realDepositButton').textContent =
+      showDepositPanel ? 'Hide deposit QR codes' : 'Deposit funds';
+    document.getElementById('realDepositButton').setAttribute('aria-expanded', String(showDepositPanel));
+    document.getElementById('realAccountStatus').textContent = showDepositPanel
+      ? 'Verify the asset, network, and recipient before sending. This site will not confirm or credit the transfer.'
+      : 'Deposit QR codes are hidden. Deposits are not automatically verified or credited here.';
+  });
+
+  document.querySelectorAll('[data-deposit-asset]').forEach(button => {
+    button.addEventListener('click', () => {
+      const asset = button.dataset.depositAsset === 'btc' ? 'BTC' : 'USDT';
+      const isBitcoin = asset === 'BTC';
+      const image = document.getElementById('depositQrImage');
+      image.src = isBitcoin ? '/assets/btc-deposit.jpeg' : '/assets/usdt-deposit.jpeg';
+      image.alt = `User-provided ${asset} deposit QR code`;
+      document.getElementById('depositAssetTitle').textContent = `${asset} deposit QR`;
+      document.getElementById('depositAssetTip').textContent = isBitcoin
+        ? 'Verify the recipient and supported Bitcoin network in your wallet.'
+        : 'Verify the exact USDT network and recipient in your wallet.';
+      document.getElementById('depositAssetValue').textContent = asset;
+      document.querySelectorAll('[data-deposit-asset]').forEach(assetButton => {
+        assetButton.setAttribute('aria-pressed', String(assetButton === button));
+      });
+    });
+  });
+
+  document.getElementById('realWithdrawButton').addEventListener('click', () => {
+    if (!currentUser) {
+      showModal('registerModal');
+      return;
+    }
+    document.getElementById('realDepositPanel').hidden = true;
+    document.getElementById('realDepositButton').textContent = 'Deposit funds';
+    document.getElementById('realDepositButton').setAttribute('aria-expanded', 'false');
+    document.getElementById('realAccountStatus').textContent =
+      'Withdrawals are not available yet. No withdrawal request was submitted.';
+  });
+
+  document.getElementById('openLogin').addEventListener('click', () => showModal('loginModal'));
+  document.getElementById('openRegister').addEventListener('click', () => showModal('registerModal'));
+  document.getElementById('loginToRegister').addEventListener('click', () => {
+    closeModal('loginModal');
+    showModal('registerModal');
+  });
+  document.getElementById('registerToLogin').addEventListener('click', () => {
+    closeModal('registerModal');
+    showModal('loginModal');
+  });
+  document.querySelectorAll('[data-close-modal]').forEach(button => {
+    button.addEventListener('click', () => {
+      const backdrop = button.closest('.modal-backdrop');
+      if (!backdrop) return;
+      backdrop.hidden = true;
+      if (backdrop.id === 'resetPasswordModal') {
+        history.replaceState(null, '', location.pathname);
+      }
+    });
+  });
+
+  const chatButton = document.querySelector('.nav-item:nth-child(2)');
+  async function refreshSupportMessages() {
+    const response = await fetch('/api/support/messages', {credentials: 'same-origin'});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not load support messages.');
+    const container = document.getElementById('chatMessages');
+    container.replaceChildren();
+    if (result.messages.length === 0) {
+      const empty = document.createElement('span');
+      empty.className = 'muted';
+      empty.textContent = 'No messages yet. Send a message to contact support.';
+      container.appendChild(empty);
+    }
+    result.messages.forEach(message => {
+      const entry = document.createElement('div');
+      entry.className = message.sender === 'admin' ? 'chat-entry admin' : 'chat-entry';
+      const sender = document.createElement('small');
+      sender.textContent = message.sender === 'admin' ? 'Gold FX support' : 'You';
+      const body = document.createElement('span');
+      body.textContent = message.message;
+      entry.append(sender, body);
+      container.appendChild(entry);
+    });
+    container.scrollTop = container.scrollHeight;
+  }
+
+  chatButton?.addEventListener('click', async () => {
+    showModal('chatModal');
+    await authReady;
+    if (!currentUser) {
+      document.getElementById('chatStatus').textContent = 'Sign in to send and view support messages.';
+      document.getElementById('chatMessages').replaceChildren();
+      return;
+    }
+    try {
+      await refreshSupportMessages();
+      document.getElementById('chatStatus').textContent = '';
+    } catch (error) {
+      document.getElementById('chatStatus').textContent = error.message;
+    }
+  });
+
+  document.getElementById('sendChatMessage').addEventListener('click', async () => {
+    const input = document.getElementById('chatMessage');
+    const message = input.value.trim();
+    if (!message) return;
+    await authReady;
+    if (!currentUser) {
+      document.getElementById('chatStatus').textContent = 'Sign in before sending a support message.';
+      showModal('loginModal');
+      return;
+    }
+    try {
+      await postJson('/api/support/messages', {message});
+      input.value = '';
+      await refreshSupportMessages();
+      document.getElementById('chatStatus').textContent = 'Message sent to support.';
+    } catch (error) {
+      document.getElementById('chatStatus').textContent = error.message;
+    }
+  });
+
+  document.getElementById('openDemoWithdrawal').addEventListener('click', async () => {
+    await authReady;
+    if (!currentUser) {
+      showModal('loginModal');
+      return;
+    }
+    document.getElementById('demoWithdrawalMessage').textContent = '';
+    showModal('demoWithdrawalModal');
+  });
+
+  document.getElementById('demoWithdrawalForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    await authReady;
+    if (!currentUser) {
+      showModal('loginModal');
+      return;
+    }
+    const message = document.getElementById('demoWithdrawalMessage');
+    message.textContent = '';
+    try {
+      const result = await postJson('/api/demo-withdrawals', {
+        amount: document.getElementById('demoWithdrawalAmount').value
+      });
+      demoBalance = Number(result.demoBalance);
+      balance = demoBalance;
+      updateAccountDisplay();
+      closeModal('demoWithdrawalModal');
+      document.getElementById('demoWithdrawalStatus').textContent =
+        `Demo request #${result.requestId} is pending admin review. No funds were paid out.`;
+      document.getElementById('demoWithdrawalForm').reset();
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+
+  window.setInterval(() => {
+    if (document.getElementById('chatModal').hidden || !currentUser) return;
+    refreshSupportMessages().catch(error => {
+      document.getElementById('chatStatus').textContent = error.message;
+    });
+  }, 10000);
+
+  document.getElementById('registerForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const message = document.getElementById('registerMessage');
+    message.textContent = '';
+    try {
+      const account = await postJson('/api/register', {
+        email: document.getElementById('registerEmail').value,
+        password: document.getElementById('registerPassword').value
+      });
+      currentUser = {email: account.email};
+      demoBalance = Number(account.demoBalance) || 0;
+      balance = demoBalance;
+      realBalance = Number(account.realBalance) || 0;
+      closeModal('registerModal');
+      document.getElementById('registerForm').reset();
+      updateAccountDisplay();
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const message = document.getElementById('loginMessage');
+    message.textContent = '';
+    try {
+      const account = await postJson('/api/login', {
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value
+      });
+      currentUser = {email: account.email};
+      demoBalance = Number(account.demoBalance) || 0;
+      balance = demoBalance;
+      realBalance = Number(account.realBalance) || 0;
+      closeModal('loginModal');
+      document.getElementById('loginForm').reset();
+      updateAccountDisplay();
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+
+  document.getElementById('logoutButton').addEventListener('click', async () => {
+    try {
+      await postJson('/api/logout', {});
+      currentUser = null;
+      realBalance = 0;
+      updateAccountDisplay();
+      if (accountMode === 'real') showModal('registerModal');
+    } catch (error) {
+      accountStatus.textContent = error.message;
+    }
+  });
+
+  document.getElementById('openForgotPassword').addEventListener('click', () => {
+    document.getElementById('resetEmail').value = document.getElementById('loginEmail').value;
+    closeModal('loginModal');
+    showModal('forgotPasswordModal');
+  });
+
+  document.getElementById('forgotPasswordForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const message = document.getElementById('forgotPasswordMessage');
+    message.textContent = '';
+    try {
+      const result = await postJson('/api/password-reset', {
+        email: document.getElementById('resetEmail').value
+      });
+      message.textContent = result.message;
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+
+  document.getElementById('resetPasswordForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const message = document.getElementById('resetPasswordMessage');
+    const password = document.getElementById('newPassword').value;
+    if (password !== document.getElementById('confirmPassword').value) {
+      message.textContent = 'The passwords do not match.';
+      return;
+    }
+    message.textContent = '';
+    try {
+      const result = await postJson('/api/password-reset/confirm', {
+        token: document.getElementById('resetToken').value,
+        password
+      });
+      message.textContent = result.message;
+      document.getElementById('resetPasswordForm').reset();
+      history.replaceState(null, '', location.pathname);
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+
+  const resetToken = new URLSearchParams(location.search).get('reset_token');
+  if (resetToken) {
+    document.getElementById('resetToken').value = resetToken;
+    showModal('resetPasswordModal');
+  }
+
+  function maxChartStartIndex() {
+    return Math.max(0, candles.length - visibleCandleCount);
+  }
+
+  function isChartAtLive() {
+    return chartStartIndex >= maxChartStartIndex();
+  }
+
+  function getVisibleCandles() {
+    chartStartIndex = Math.max(0, Math.min(chartStartIndex, maxChartStartIndex()));
+    return candles.slice(chartStartIndex, chartStartIndex + visibleCandleCount);
+  }
+
+  function setChartStartIndex(index) {
+    const nextIndex = Math.max(0, Math.min(Math.round(index), maxChartStartIndex()));
+    if (nextIndex === chartStartIndex) return;
+    chartStartIndex = nextIndex;
+    renderChart();
+    updateClock();
+  }
+
+  function seedCandles() {
+    const now = Date.now();
+    const historicalCandles = new Array(240);
+    let nextOpen = price;
+
+    for (let index = historicalCandles.length - 1; index >= 0; index--) {
+      const move = (Math.random() - 0.5) * 0.0007;
+      const close = nextOpen;
+      const open = close / (1 + move);
+      historicalCandles[index] = {
+        open,
+        close,
+        high: Math.max(open, close) * (1 + Math.random() * 0.00014),
+        low: Math.min(open, close) * (1 - Math.random() * 0.00014),
+        time: now - (historicalCandles.length - index) * candleInterval
+      };
+      nextOpen = open;
+    }
+
+    candles = historicalCandles;
+    candleOpen = price;
+    candleStart = now;
+    candles.push({open: price, close: price, high: price, low: price, time: now});
+    chartStartIndex = Math.max(0, candles.length - visibleCandleCount);
+  }
+
+  function tick() {
+    const now = Date.now();
+    const followingLive = isChartAtLive();
+    const noise = (Math.random() - 0.5) * 0.000055;
+    const meanReversion = ((price - startingPrice) / startingPrice) * 0.0008;
+    momentum = momentum * 0.78 + noise - meanReversion;
+    price = Math.max(0.01, price * (1 + momentum));
+
+    const currentCandle = candles[candles.length - 1];
+    currentCandle.close = price;
+    currentCandle.high = Math.max(currentCandle.high, price);
+    currentCandle.low = Math.min(currentCandle.low, price);
+
+    if (now - candleStart >= candleInterval) {
+      candleOpen = price;
+      candleStart = now;
+      candles.push({open: price, close: price, high: price, low: price, time: now});
+      if (candles.length > maxCandles) {
+        candles.shift();
+        chartStartIndex = Math.max(0, chartStartIndex - 1);
+      }
+      if (followingLive) chartStartIndex = maxChartStartIndex();
+    }
+
+    renderChart();
+    const formattedPrice = price.toFixed(3);
+    priceEl.textContent = formattedPrice;
+    entryQuoteEl.textContent = formattedPrice;
+    updateTradeProgress(now);
+  }
+
+  function renderChart() {
+    chart.replaceChildren();
+    priceLabels.replaceChildren();
+    const visibleCandles = getVisibleCandles();
+    const viewingLive = isChartAtLive();
+    chartLiveButton.hidden = viewingLive;
+
+    const defaultRiskPrice = (trade, level) => {
+      const gap = Math.max(trade.entryPrice * 0.0005, 0.5);
+      if (trade.direction === 'buy') {
+        return level === 'stopLoss' ? trade.entryPrice - gap : trade.entryPrice + gap;
+      }
+      return level === 'stopLoss' ? trade.entryPrice + gap : trade.entryPrice - gap;
+    };
+    const tradePrices = (viewingLive ? activeTrades : []).flatMap(trade =>
+      [
+        trade.entryPrice,
+        trade.stopLoss ?? defaultRiskPrice(trade, 'stopLoss'),
+        trade.takeProfit ?? defaultRiskPrice(trade, 'takeProfit')
+      ]
+    );
+    const rawMin = Math.min(...visibleCandles.map(candle => candle.low), ...tradePrices);
+    const rawMax = Math.max(...visibleCandles.map(candle => candle.high), ...tradePrices);
+    const padding = (rawMax - rawMin) * 0.08 || 1;
+    const min = dragState && chartScale ? chartScale.min : rawMin - padding;
+    const max = dragState && chartScale ? chartScale.max : rawMax + padding;
+    chartScale = {min, max};
+    const range = max - min || 1;
+    const plotWidth = 500;
+    const plotTop = 24;
+    const plotBottom = 390;
+    const plotHeight = plotBottom - plotTop;
+    const yForPrice = value => plotBottom - ((value - min) / range) * plotHeight;
+
+    const axisBackground = document.createElementNS(ns, 'rect');
+    axisBackground.setAttribute('x', plotWidth);
+    axisBackground.setAttribute('y', '0');
+    axisBackground.setAttribute('width', '100');
+    axisBackground.setAttribute('height', '400');
+    axisBackground.setAttribute('fill', '#030405');
+    chart.appendChild(axisBackground);
+
+    for (let i = 0; i < 10; i++) {
+      const y = plotTop + i * plotHeight / 9;
+      const grid = document.createElementNS(ns, 'line');
+      grid.setAttribute('x1', '0');
+      grid.setAttribute('x2', plotWidth);
+      grid.setAttribute('y1', y);
+      grid.setAttribute('y2', y);
+      grid.setAttribute('stroke', '#555b64');
+      grid.setAttribute('stroke-width', '1');
+      grid.setAttribute('stroke-dasharray', '6 5');
+      grid.setAttribute('opacity', '0.65');
+      chart.appendChild(grid);
+
+      const value = max - (i / 9) * range;
+      const label = document.createElement('div');
+      label.className = 'price-label';
+      label.style.top = y + 'px';
+      label.textContent = value.toFixed(3);
+      priceLabels.appendChild(label);
+    }
+
+    for (let i = 0; i <= chartGridColumns; i++) {
+      const x = i * plotWidth / chartGridColumns;
+      const grid = document.createElementNS(ns, 'line');
+      grid.setAttribute('x1', x);
+      grid.setAttribute('x2', x);
+      grid.setAttribute('y1', plotTop);
+      grid.setAttribute('y2', plotBottom);
+      grid.setAttribute('stroke', '#555b64');
+      grid.setAttribute('stroke-width', '1');
+      grid.setAttribute('stroke-dasharray', '6 5');
+      grid.setAttribute('opacity', '0.65');
+      chart.appendChild(grid);
+    }
+
+    const axisBorder = document.createElementNS(ns, 'line');
+    axisBorder.setAttribute('x1', plotWidth);
+    axisBorder.setAttribute('x2', plotWidth);
+    axisBorder.setAttribute('y1', '0');
+    axisBorder.setAttribute('y2', '400');
+    axisBorder.setAttribute('stroke', '#555b64');
+    axisBorder.setAttribute('stroke-width', '1');
+    chart.appendChild(axisBorder);
+
+    const rightPadding = plotWidth * chartRightPaddingSquares / chartGridColumns;
+    const candleSlotWidth = (plotWidth - rightPadding) /
+      (visibleCandleCount + chartLeftPaddingBars);
+    const bodyWidth = Math.max(7, candleSlotWidth * 0.78);
+
+    visibleCandles.forEach((candle, index) => {
+      const x = (index + chartLeftPaddingBars + 0.5) * candleSlotWidth;
+      const isUp = candle.close >= candle.open;
+      const color = isUp ? '#26a69a' : '#ef5350';
+      const openY = yForPrice(candle.open);
+      const closeY = yForPrice(candle.close);
+
+      const wick = document.createElementNS(ns, 'line');
+      wick.setAttribute('x1', x);
+      wick.setAttribute('x2', x);
+      wick.setAttribute('y1', yForPrice(candle.high));
+      wick.setAttribute('y2', yForPrice(candle.low));
+      wick.setAttribute('stroke', color);
+      wick.setAttribute('stroke-width', '1.5');
+      chart.appendChild(wick);
+
+      const body = document.createElementNS(ns, 'rect');
+      body.setAttribute('x', x - bodyWidth / 2);
+      body.setAttribute('y', Math.min(openY, closeY));
+      body.setAttribute('width', bodyWidth);
+      body.setAttribute('height', Math.max(4, Math.abs(closeY - openY)));
+      body.setAttribute('fill', color);
+      chart.appendChild(body);
+    });
+
+    if (viewingLive) {
+      const currentY = yForPrice(price);
+      const currentLine = document.createElementNS(ns, 'line');
+      currentLine.setAttribute('x1', '0');
+      currentLine.setAttribute('x2', plotWidth);
+      currentLine.setAttribute('y1', currentY);
+      currentLine.setAttribute('y2', currentY);
+      currentLine.setAttribute('stroke', '#42b8ad');
+      currentLine.setAttribute('stroke-width', '1');
+      currentLine.setAttribute('stroke-dasharray', '5 3');
+      chart.appendChild(currentLine);
+
+      const currentLabel = document.createElement('div');
+      currentLabel.className = 'current-price';
+      currentLabel.style.top = currentY + 'px';
+      const priceValue = document.createElement('span');
+      priceValue.textContent = price.toFixed(3);
+      const candleSeconds = Math.max(0, Math.ceil((candleInterval - (Date.now() - candleStart)) / 1000));
+      const timer = document.createElement('small');
+      timer.textContent = `${String(Math.floor(candleSeconds / 60)).padStart(2, '0')}:${String(candleSeconds % 60).padStart(2, '0')}`;
+      currentLabel.append(priceValue, timer);
+      priceLabels.appendChild(currentLabel);
+    }
+
+    if (viewingLive) activeTrades.forEach(trade => {
+      const addTradeLine = (value, label, color, editable, configured = true) => {
+        if (value === null) return;
+        const y = yForPrice(value);
+        if (editable) {
+          const hitLine = document.createElementNS(ns, 'line');
+          hitLine.setAttribute('x1', '0');
+          hitLine.setAttribute('x2', String(plotWidth));
+          hitLine.setAttribute('y1', String(y));
+          hitLine.setAttribute('y2', String(y));
+          hitLine.setAttribute('stroke', 'transparent');
+          hitLine.setAttribute('stroke-width', '14');
+          hitLine.setAttribute('pointer-events', 'all');
+          hitLine.setAttribute('data-trade-id', String(trade.id));
+          hitLine.setAttribute('data-trade-level', label === 'SL' ? 'stopLoss' : 'takeProfit');
+          chart.appendChild(hitLine);
+        }
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', '0');
+        line.setAttribute('x2', String(plotWidth));
+        line.setAttribute('y1', String(y));
+        line.setAttribute('y2', String(y));
+        line.setAttribute('stroke', color);
+        line.setAttribute('stroke-width', editable ? '2.5' : '1.5');
+        line.setAttribute('stroke-dasharray', editable ? '7 4' : '4 4');
+        line.setAttribute('opacity', configured ? '1' : '0.65');
+        if (editable) {
+          line.setAttribute('pointer-events', 'none');
+          line.style.cursor = 'ns-resize';
+        }
+        chart.appendChild(line);
+
+        const text = document.createElementNS(ns, 'text');
+        text.setAttribute('x', String(plotWidth + 5));
+        text.setAttribute('y', String(Math.max(14, Math.min(405, y - 5))));
+        text.setAttribute('fill', color);
+        text.setAttribute('font-size', '11');
+        text.setAttribute('font-family', 'Arial, sans-serif');
+        text.textContent = configured ? `${label} ${value.toFixed(3)}` : `${label} · DRAG TO SET`;
+        if (editable) {
+          text.setAttribute('data-trade-id', String(trade.id));
+          text.setAttribute('data-trade-level', label === 'SL' ? 'stopLoss' : 'takeProfit');
+          text.style.cursor = 'ns-resize';
+        }
+        chart.appendChild(text);
+      };
+
+      addTradeLine(trade.entryPrice, 'ENTRY', '#58a8ff', false);
+      addTradeLine(
+        trade.stopLoss ?? defaultRiskPrice(trade, 'stopLoss'),
+        'SL',
+        '#ef5350',
+        true,
+        trade.stopLoss !== null
+      );
+      addTradeLine(
+        trade.takeProfit ?? defaultRiskPrice(trade, 'takeProfit'),
+        'TP',
+        '#20d7a5',
+        true,
+        trade.takeProfit !== null
+      );
+    });
+  }
+
+  chart.addEventListener('pointerdown', event => {
+    const target = event.target.closest('[data-trade-id][data-trade-level]');
+    if (target) {
+      const trade = activeTrades.find(item => item.id === Number(target.dataset.tradeId));
+      if (!trade) return;
+      dragState = {tradeId: trade.id, level: target.dataset.tradeLevel};
+      chart.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      return;
+    }
+    if (event.button !== 0) return;
+    chartPanState = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startViewStart: chartStartIndex
+    };
+    chart.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  chart.addEventListener('pointermove', event => {
+    if (chartPanState && chartPanState.pointerId === event.pointerId) {
+      const bounds = chart.getBoundingClientRect();
+      const barsMoved = Math.round(
+        (event.clientX - chartPanState.startX) / bounds.width * visibleCandleCount
+      );
+      setChartStartIndex(chartPanState.startViewStart - barsMoved);
+      return;
+    }
+    if (!dragState || !chartScale) return;
+    const trade = activeTrades.find(item => item.id === dragState.tradeId);
+    if (!trade) return;
+    const bounds = chart.getBoundingClientRect();
+    const y = (event.clientY - bounds.top) * 430 / bounds.height;
+    const plotTop = 24;
+    const plotBottom = 390;
+    const boundedY = Math.max(plotTop, Math.min(plotBottom, y));
+    let value = chartScale.max - ((boundedY - plotTop) / (plotBottom - plotTop)) *
+      (chartScale.max - chartScale.min);
+
+    if (trade.direction === 'buy') {
+      value = dragState.level === 'stopLoss'
+        ? Math.min(value, trade.entryPrice - 0.001)
+        : Math.max(value, trade.entryPrice + 0.001);
+    } else {
+      value = dragState.level === 'stopLoss'
+        ? Math.max(value, trade.entryPrice + 0.001)
+        : Math.min(value, trade.entryPrice - 0.001);
+    }
+
+    trade[dragState.level] = Number(value.toFixed(3));
+    const inputId = dragState.level === 'stopLoss' ? 'stoploss' : 'takeprofit';
+    document.getElementById(inputId).value = trade[dragState.level].toFixed(3);
+    renderChart();
+  });
+
+  function finishChartInteraction() {
+    if (!dragState && !chartPanState) return;
+    dragState = null;
+    chartPanState = null;
+    renderChart();
+  }
+
+  chart.addEventListener('pointerup', finishChartInteraction);
+  chart.addEventListener('pointercancel', finishChartInteraction);
+  chart.addEventListener('wheel', event => {
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      ? event.deltaX
+      : event.deltaY;
+    if (!delta) return;
+    event.preventDefault();
+    const barsMoved = Math.max(1, Math.round(Math.abs(delta) / 40));
+    setChartStartIndex(chartStartIndex + (delta < 0 ? barsMoved : -barsMoved));
+  }, {passive: false});
+  chartLiveButton.addEventListener('click', () => {
+    setChartStartIndex(maxChartStartIndex());
+  });
+
+  function placeTrade(direction) {
+    if (accountMode === 'real') return;
+    const amount = Number(document.getElementById('amount').value);
+    if (!Number.isFinite(amount) || amount < 1 || amount > 300000) {
+      alert('Enter a trade amount between $1 and $300,000.');
+      return;
+    }
+    if (amount > balance - reservedBalance) {
+      alert('Insufficient demo balance.');
+      return;
+    }
+
+    const stopLossText = document.getElementById('stoploss').value.trim();
+    const takeProfitText = document.getElementById('takeprofit').value.trim();
+    const stopLoss = stopLossText === '' ? null : Number(stopLossText);
+    const takeProfit = takeProfitText === '' ? null : Number(takeProfitText);
+    if (
+      (stopLoss !== null && (!Number.isFinite(stopLoss) || stopLoss <= 0)) ||
+      (takeProfit !== null && (!Number.isFinite(takeProfit) || takeProfit <= 0))
+    ) {
+      alert('Enter valid positive prices for stop loss and take profit.');
+      return;
+    }
+    if (
+      (direction === 'buy' && stopLoss !== null && stopLoss >= price) ||
+      (direction === 'buy' && takeProfit !== null && takeProfit <= price) ||
+      (direction === 'sell' && stopLoss !== null && stopLoss <= price) ||
+      (direction === 'sell' && takeProfit !== null && takeProfit >= price)
+    ) {
+      alert(direction === 'buy'
+        ? 'For BUY, stop loss must be below entry and take profit above entry.'
+        : 'For SELL, stop loss must be above entry and take profit below entry.');
+      return;
+    }
+
+    const trade = {
+      id: nextTradeId++,
+      direction,
+      amount,
+      entryPrice: price,
+      stopLoss,
+      takeProfit
+    };
+    reservedBalance += amount;
+    activeTrades.push(trade);
+    renderChart();
+    updateTradeProgress(Date.now());
+  }
+
+  function updateTradeProgress(now) {
+    const stillOpen = [];
+    activeTrades.forEach(trade => {
+      const stopLossHit = trade.stopLoss !== null && (
+        trade.direction === 'buy' ? price <= trade.stopLoss : price >= trade.stopLoss
+      );
+      const takeProfitHit = trade.takeProfit !== null && (
+        trade.direction === 'buy' ? price >= trade.takeProfit : price <= trade.takeProfit
+      );
+      if (!stopLossHit && !takeProfitHit) {
+        stillOpen.push(trade);
+        return;
+      }
+
+      const exitPrice = stopLossHit ? trade.stopLoss : trade.takeProfit;
+      const won = takeProfitHit;
+      const change = won ? trade.amount * 0.8 : -trade.amount;
+      reservedBalance -= trade.amount;
+      balance += change;
+      const settlementReason = stopLossHit
+        ? 'Stop loss hit'
+        : takeProfitHit
+          ? 'Take profit hit'
+          : 'Settled';
+      completedTrades.unshift({
+        ...trade,
+        exitPrice,
+        won,
+        change,
+        settlementReason,
+        hideAt: now + 3000
+      });
+    });
+    activeTrades = stillOpen;
+    completedTrades = completedTrades.filter(trade => now < trade.hideAt).slice(0, 5);
+    updateBalanceDisplay();
+    renderChart();
+
+    if (activeTrades.length === 0 && completedTrades.length === 0) {
+      tradeProgress.hidden = true;
+      tradeProgressList.replaceChildren();
+      return;
+    }
+
+    tradeProgress.hidden = false;
+    tradeProgressList.replaceChildren();
+    activeTrades.forEach(trade => {
+      const item = document.createElement('div');
+      item.className = 'trade-progress-item';
+
+      const header = document.createElement('div');
+      header.className = 'trade-progress-item-header';
+      const title = document.createElement('strong');
+      title.textContent = `${trade.direction.toUpperCase()} · $${trade.amount.toFixed(2)}`;
+      const controls = document.createElement('div');
+      controls.className = 'trade-position-controls';
+      const status = document.createElement('span');
+      status.textContent = 'OPEN';
+      const closeButton = document.createElement('button');
+      closeButton.className = 'trade-close-btn';
+      closeButton.type = 'button';
+      closeButton.textContent = 'Close';
+      closeButton.setAttribute('aria-label', `Close ${trade.direction} demo position`);
+      closeButton.addEventListener('click', () => closeTrade(trade.id));
+      controls.append(status, closeButton);
+      header.append(title, controls);
+
+      const prices = document.createElement('div');
+      prices.className = 'trade-progress-prices';
+      const stopLossText = trade.stopLoss === null ? 'SL unset' : `SL ${trade.stopLoss.toFixed(3)}`;
+      const takeProfitText = trade.takeProfit === null ? 'TP unset' : `TP ${trade.takeProfit.toFixed(3)}`;
+      prices.textContent = `Entry ${trade.entryPrice.toFixed(3)} · Current ${price.toFixed(3)} · ${stopLossText} · ${takeProfitText}`;
+
+      item.append(header, prices);
+      tradeProgressList.appendChild(item);
+    });
+    completedTrades.forEach(trade => {
+      const item = document.createElement('div');
+      item.className = `trade-progress-item ${trade.won ? 'win' : 'loss'}`;
+
+      const header = document.createElement('div');
+      header.className = 'trade-progress-item-header';
+      const title = document.createElement('strong');
+      title.textContent = `${trade.direction.toUpperCase()} ${trade.won ? 'PROFIT' : 'LOSS'} · ${trade.won ? '+' : '-'}$${Math.abs(trade.change).toFixed(2)}`;
+      const status = document.createElement('span');
+      status.textContent = trade.settlementReason;
+      header.append(title, status);
+
+      const prices = document.createElement('div');
+      prices.className = 'trade-progress-prices';
+      prices.textContent = `Entry ${trade.entryPrice.toFixed(3)} · Exit ${trade.exitPrice.toFixed(3)}`;
+
+      item.append(header, prices);
+      tradeProgressList.appendChild(item);
+    });
+  }
+
+  function closeTrade(tradeId) {
+    const tradeIndex = activeTrades.findIndex(trade => trade.id === tradeId);
+    if (tradeIndex === -1) return;
+
+    const [trade] = activeTrades.splice(tradeIndex, 1);
+    const exitPrice = price;
+    const won = trade.direction === 'buy'
+      ? exitPrice > trade.entryPrice
+      : exitPrice <= trade.entryPrice;
+    const change = won ? trade.amount * 0.8 : -trade.amount;
+    reservedBalance -= trade.amount;
+    balance += change;
+    completedTrades.unshift({
+      ...trade,
+      exitPrice,
+      won,
+      change,
+      settlementReason: 'Closed manually',
+      hideAt: Date.now() + 3000
+    });
+    updateTradeProgress(Date.now());
+  }
+
+  function updateBalanceDisplay() {
+    updateAccountDisplay();
+  }
+
+  document.getElementById('buyBtn').addEventListener('click', () => placeTrade('buy'));
+  document.getElementById('sellBtn').addEventListener('click', () => placeTrade('sell'));
+
+  document.querySelectorAll('[data-timeframe]').forEach(button => {
+    button.addEventListener('click', () => {
+      const timeframe = button.dataset.timeframe;
+      if (timeframe === selectedTimeframe || !timeframeIntervals[timeframe]) return;
+
+      selectedTimeframe = timeframe;
+      candleInterval = timeframeIntervals[timeframe];
+      setTradingViewInterval(timeframe);
+      document.querySelectorAll('[data-timeframe]').forEach(option => {
+        const selected = option.dataset.timeframe === selectedTimeframe;
+        option.classList.toggle('active', selected);
+        option.setAttribute('aria-pressed', String(selected));
+      });
+      chartScale = null;
+      seedCandles();
+      entryQuoteEl.textContent = price.toFixed(3);
+      renderChart();
+      updateClock();
+    });
+  });
+
+  function updateClock() {
+    const time1 = document.getElementById('time1');
+    const time2 = document.getElementById('time2');
+    const time3 = document.getElementById('time3');
+    if (!time1 || !time2 || !time3) return;
+    const visibleCandles = getVisibleCandles();
+    const indices = [0, Math.floor((visibleCandles.length - 1) / 2), visibleCandles.length - 1];
+    const visibleSpan = visibleCandles[indices[2]].time - visibleCandles[indices[0]].time;
+    const options = visibleSpan >= 24 * 60 * 60 * 1000
+      ? {month: 'numeric', day: 'numeric'}
+      : {hour: '2-digit', minute: '2-digit', hour12: false};
+    const parts = indices.map(index => new Date(visibleCandles[index].time)
+      .toLocaleString([], options));
+    document.getElementById('time1').textContent = parts[0];
+    document.getElementById('time2').textContent = parts[1];
+    document.getElementById('time3').textContent = parts[2];
+  }
+
+  seedCandles();
+  setInterval(tick, 1000);
+  setInterval(updateClock, 1000);
+  tick();
+  updateClock();
+
+  const tradingViewIntervals = {
+    M1: '1', M2: '2', M3: '3', M4: '4', M6: '6',
+    M10: '10', M12: '12', M15: '15', M20: '20', M30: '30',
+    H1: '60', H2: '120', H3: '180', H4: '240', H6: '360',
+    H8: '480', H12: '720', D1: 'D', W1: 'W', MN: 'M'
+  };
+  let tradingViewWidget = null;
+  let usingTradingViewFallback = false;
+
+  function activateTradingViewFallback() {
+    if (usingTradingViewFallback) return;
+    usingTradingViewFallback = true;
+    const tradingViewContainer = document.getElementById('tradingview_chart');
+    tradingViewContainer.hidden = true;
+    chart.style.display = 'block';
+    chart.replaceChildren();
+    renderChart();
+  }
+
+  function createTradingViewIframe(timeframe) {
+    const interval = tradingViewIntervals[timeframe];
+    if (!interval) return;
+    const container = document.getElementById('tradingview_chart');
+    container.hidden = false;
+    chart.style.display = 'none';
+    usingTradingViewFallback = false;
+    container.replaceChildren();
+    const iframe = document.createElement('iframe');
+    const params = new URLSearchParams({
+      symbol: 'OANDA:XAUUSD',
+      interval,
+      timezone: 'Etc/UTC',
+      theme: 'dark',
+      style: '1',
+      locale: 'en',
+      hideideas: '1',
+      hide_legend: '1',
+      hide_top_toolbar: '1',
+      hide_side_toolbar: '1'
+    });
+    iframe.src = `https://s.tradingview.com/widgetembed/?${params.toString()}`;
+    iframe.title = 'TradingView XAUUSD chart';
+    iframe.frameBorder = '0';
+    iframe.setAttribute('allowtransparency', 'true');
+    iframe.addEventListener('load', () => {
+      if (usingTradingViewFallback) return;
+    });
+    container.appendChild(iframe);
+  }
+
+  function setTradingViewInterval(timeframe) {
+    createTradingViewIframe(timeframe);
+  }
+
+</script>
+</body>
+</html>
+crypto_deposit_website/
+│
+├── index.html
+│
+├── README.md
+│
+└── assets/
+    ├── usdt-binance-qr.jpeg
+    └── btc-binance-qr.jpeg

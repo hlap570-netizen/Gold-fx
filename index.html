@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold FX — Trading Simulator</title>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --panel: #121826;
+    --panel-2: #1a2233;
+    --gold: #d4af37;
+    --gold-light: #f0d97a;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #e5e7eb;
+    --muted: #8b93a7;
+    --border: #2a3346;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; }
+  .logo span { color: var(--gold); }
+  .balance {
+    background: var(--panel-2);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .balance small { color: var(--muted); display: block; font-size: 0.7rem; font-weight: 400; }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .chart-panel { display: flex; flex-direction: column; gap: 1rem; }
+  .price-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .price { font-size: 2.5rem; font-weight: 800; color: var(--gold); }
+  .price small { font-size: 0.9rem; color: var(--muted); font-weight: 400; }
+  .live-badge {
+    background: var(--red);
+    color: white;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+  .trend-bar {
+    display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--panel-2);
+  }
+  .trend-up { background: var(--green); }
+  .trend-down { background: var(--red); }
+  .percent-row { display: flex; justify-content: space-between; font-size: 0.85rem; }
+  .percent-row .up { color: var(--green); font-weight: 700; }
+  .percent-row .down { color: var(--red); font-weight: 700; }
+  .chart {
+    height: 260px;
+    background: linear-gradient(180deg, rgba(212,175,55,0.06), transparent);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .chart svg { width: 100%; height: 100%; }
+
+  .form-panel { display: flex; flex-direction: column; gap: 1rem; }
+  .form-panel h2 { font-size: 1.1rem; }
+  label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 0.35rem; }
+  input {
+    width: 100%;
+    padding: 0.7rem;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 1rem;
+  }
+  input:focus { outline: 2px solid var(--gold); }
+  .hint { font-size: 0.7rem; color: var(--muted); margin-top: 0.3rem; }
+
+  .trade-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .btn {
+    padding: 1rem 0.5rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: white;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-higher { background: var(--green); }
+  .btn-lower { background: var(--red); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .disclaimer {
+    font-size: 0.7rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+  }
+  .disclaimer strong { color: var(--gold-light); }
+
+  .log { max-height: 140px; overflow-y: auto; font-size: 0.8rem; }
+  .log-entry { padding: 0.4rem 0; border-bottom: 1px dashed var(--border); color: var(--muted); }
+  .log-entry.win { color: var(--green); }
+  .log-entry.loss { color: var(--red); }
+
+  footer {
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GOLD <span>FX</span></div>
+  <div class="balance">
+    <small>Demo Balance</small>
+    <span id="balance">KSh 131,000.00</span>
+  </div>
+</header>
+
+<main>
+  <!-- Chart / Price Panel -->
+  <section class="panel chart-panel">
+    <div class="price-header">
+      <div>
+        <div class="price" id="price">9,750.94 <small>KES</small></div>
+        <div style="color:var(--muted); font-size:0.8rem;">Gold / Kenyan Shilling</div>
+      </div>
+      <div class="live-badge">● LIVE (SIM)</div>
+    </div>
+
+    <div>
+      <div class="percent-row">
+        <span class="up" id="upPct">57% Higher</span>
+        <span class="down" id="downPct">43% Lower</span>
+      </div>
+      <div class="trend-bar">
+        <div class="trend-up" style="width:57%"></div>
+        <div class="trend-down" style="width:43%"></div>
+      </div>
+    </div>
+
+    <div class="chart">
+      <svg viewBox="0 0 600 260" preserveAspectRatio="none">
+        <polyline id="line" fill="none" stroke="#d4af37" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <div class="log" id="log"></div>
+  </section>
+
+  <!-- Trade Form -->
+  <section class="panel form-panel">
+    <h2>Place a Simulated Trade</h2>
+
+    <div>
+      <label for="amount">Trade Amount (KES)</label>
+      <input id="amount" type="number" value="100" min="100" max="300000" step="50">
+      <div class="hint">Range: KSh 100 – KSh 300,000</div>
+    </div>
+
+    <div>
+      <label for="stoploss">Stop Loss (KES)</label>
+      <input id="stoploss" type="number" value="50" min="0" step="10">
+    </div>
+
+    <div class="trade-buttons">
+      <button class="btn btn-higher" onclick="placeTrade('higher')">▲ HIGHER</button>
+      <button class="btn btn-lower" onclick="placeTrade('lower')">▼ LOWER</button>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Simulation only.</strong> Gold FX is a demo. No real money is accepted, no withdrawals are paid, and no financial advice is given. Trading is risky; most retail traders lose money. If you intend to offer real trading, you must obtain a license from your local regulator (e.g., CMA in Kenya).
+    </div>
+  </section>
+</main>
+
+<footer>
+  Gold FX Demo · Built for educational purposes · © 2025
+</footer>
+
+<script>
+  // ---------- State ----------
+  let balance = 131000;
+  let price = 9750.94;
+  let history = [];
+
+  // ---------- Price simulation ----------
+  const lineEl = document.getElementById('line');
+  const priceEl = document.getElementById('price');
+  const balanceEl = document.getElementById('balance');
+
+  function tick() {
+    // Random walk: ±0.15% per tick
+    const change = (Math.random() - 0.5) * 0.003 * price;
+    price = Math.max(1, price + change);
+    history.push(price);
+    if (history.length > 120) history.shift();
+    renderChart();
+    priceEl.innerHTML = price.toLocaleString('en-KE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' <small>KES</small>';
+  }
+
+  function renderChart() {
+    if (history.length < 2) return;
+    const min = Math.min(...history);
+    const max = Math.max(...history);
+    const range = max - min || 1;
+    const points = history.map((p, i) => {
+      const x = (i / (history.length - 1)) * 600;
+      const y = 250 - ((p - min) / range) * 230;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    lineEl.setAttribute('points', points);
+  }
+
+  setInterval(tick, 1200);
+  tick();
+
+  // ---------- Trading logic (simulated) ----------
+  function placeTrade(direction) {
+    const amountEl = document.getElementById('amount');
+    const amount = Number(amountEl.value);
+
+    if (!amount || amount < 100 || amount > 300000) {
+      alert('Enter an amount between KSh 100 and KSh 300,000.');
+      return;
+    }
+    if (amount > balance) {
+      alert('Insufficient demo balance.');
+      return;
+    }
+
+    const entryPrice = price;
+    // Simulate a 5-second trade outcome
+    setTimeout(() => {
+      const exitPrice = price;
+      const wentUp = exitPrice > entryPrice;
+      const won = (direction === 'higher' && wentUp) || (direction === 'lower' && !wentUp);
+
+      // House edge: payout 80% on win, lose full stake on loss
+      if (won) {
+        const payout = amount * 0.8;
+        balance += payout;
+        log(`WIN: ${direction.toUpperCase()} @ ${entryPrice.toFixed(2)} → ${exitPrice.toFixed(2)}  (+KSh ${payout.toFixed(2)})`, 'win');
+      } else {
+        balance -= amount;
+        log(`LOSS: ${direction.toUpperCase()} @ ${entryPrice.toFixed(2)} → ${exitPrice.toFixed(2)}  (-KSh ${amount.toFixed(2)})`, 'loss');
+      }
+      balanceEl.textContent = 'KSh ' + balance.toLocaleString('en-KE', {minimumFractionDigits:2});
+    }, 5000);
+
+    log(`Opened ${direction.toUpperCase()} trade of KSh ${amount.toFixed(2)}...`);
+  }
+
+  function log(msg, cls = '') {
+    const logEl = document.getElementById('log');
+    const entry = document.createElement('div');
+    entry.className = 'log-entry ' + cls;
+    entry.textContent = msg;
+    logEl.prepend(entry);
+    while (logEl.children.length > 30) logEl.lastChild.remove();
+  }
+</script>
+
+</body>
+</html>
